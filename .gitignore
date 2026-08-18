@@ -1,0 +1,61 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+.venv/
+venv/
+env/
+.env
+.env.*
+
+# OS/editor
+.DS_Store
+.vscode/
+.idea/
+
+# Raw/private experimental data
+*.csv
+*.tsv
+*.xlsx
+*.xls
+*.opj
+*.npy
+*.npz
+data*/
+external_data*/
+public_eis_data*/
+experiment*/
+impedance*/
+实验*/
+
+# Generated reports, manuscript drafts, and plot assets
+output/
+figures/
+public_eis_results/
+external_results/
+paper/
+*.pdf
+*.tex
+*.aux
+*.log
+*.out
+*.png
+*.jpg
+*.jpeg
+*.svg
+*.zip
+
+# Notebooks
+*.ipynb
+
+# Secrets and API credentials
+*secret*
+*token*
+*credential*
+*credentials*
+*apikey*
+*api_key*
+*.pem
+*.key

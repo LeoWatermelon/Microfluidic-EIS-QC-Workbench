@@ -1,0 +1,1849 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Microfluidic EIS-QC Workbench</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --panel: #ffffff;
+      --ink: #17202a;
+      --muted: #5f6f80;
+      --line: #dce3ea;
+      --accent: #176b87;
+      --accent2: #2d8f78;
+      --warn: #a36500;
+      --fail: #aa2f2f;
+      --pass: #25764d;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+    }
+    header {
+      padding: 24px 28px 16px;
+      border-bottom: 1px solid var(--line);
+      background: #fff;
+    }
+    h1 { margin: 0; font-size: 24px; font-weight: 650; letter-spacing: 0; }
+    .subtitle { margin-top: 7px; color: var(--muted); max-width: 980px; line-height: 1.4; }
+    main { padding: 20px 28px 36px; max-width: 1480px; margin: 0 auto; }
+    .grid { display: grid; grid-template-columns: 340px 1fr; gap: 18px; align-items: start; }
+    .grid > *, .teaching-grid > * { min-width: 0; }
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      min-width: 0;
+      overflow-x: clip;
+    }
+    .panel h2 { font-size: 15px; margin: 0 0 14px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 14px 0 5px; }
+    select, input[type="number"], input[type="file"] {
+      width: 100%;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 8px 9px;
+      font-size: 14px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .check-row { display: flex; align-items: center; gap: 8px; margin-top: 14px; color: var(--muted); font-size: 13px; }
+    .check-row input { width: auto; }
+    button {
+      border: 0;
+      background: var(--accent);
+      color: #fff;
+      border-radius: 6px;
+      padding: 9px 12px;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 14px;
+      width: 100%;
+    }
+    button.secondary { background: #405568; }
+    button:disabled { opacity: .55; cursor: wait; }
+    .status { margin-top: 12px; color: var(--muted); font-size: 13px; min-height: 18px; }
+    .cards { display: grid; grid-template-columns: repeat(6, minmax(120px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .metric { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fff; }
+    .metric .k { font-size: 11px; color: var(--muted); text-transform: uppercase; }
+    .metric .v { font-size: 20px; font-weight: 650; margin-top: 4px; }
+    .metric .s { font-size: 11px; color: var(--muted); margin-top: 3px; }
+    .tabs { display: flex; gap: 8px; margin: 12px 0; }
+    .tab {
+      width: auto;
+      margin: 0;
+      background: #e8eef3;
+      color: #263849;
+      padding: 7px 12px;
+    }
+    .tab.active { background: var(--accent); color: #fff; }
+    .app-tabs { display: flex; gap: 8px; margin: 0 0 16px; }
+    .app-tab {
+      width: auto;
+      margin: 0;
+      background: #e8eef3;
+      color: #263849;
+      padding: 8px 13px;
+    }
+    .app-tab.active { background: var(--accent); color: #fff; }
+    .view { display: none; }
+    .view.active { display: block; }
+    .teaching-grid { display: grid; grid-template-columns: 360px 1fr; gap: 18px; align-items: start; }
+    .dataset-list { display: grid; gap: 8px; }
+    .dataset-item { border: 1px solid var(--line); border-radius: 7px; padding: 10px; background: #fff; }
+    .dataset-item .name { font-size: 13px; font-weight: 650; line-height: 1.3; }
+    .dataset-item .meta { font-size: 11px; color: var(--muted); margin-top: 5px; line-height: 1.35; }
+    .svg-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 8px;
+      min-height: 320px;
+    }
+    .svg-wrap svg { max-width: 100%; height: auto; display: block; }
+    .notes {
+      white-space: pre-wrap;
+      font-size: 13px;
+      color: #263849;
+      line-height: 1.48;
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px;
+      background: #fff;
+    }
+    .chem-brief { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .chem-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fff; }
+    .chem-card .title { font-size: 13px; font-weight: 650; margin-bottom: 5px; }
+    .chem-card .body { font-size: 12px; color: var(--muted); line-height: 1.38; }
+    .plot-controls { display: grid; grid-template-columns: minmax(260px, 1fr) auto; gap: 10px; align-items: end; margin-bottom: 12px; }
+    .plot-controls button { margin: 0; width: auto; }
+    .plot-summary-header { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 12px; align-items: start; margin-bottom: 14px; }
+    .plot-summary-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+    .plot-summary-tools { display: flex; gap: 8px; flex-wrap: wrap; justify-content: flex-end; }
+    .mode-btn {
+      width: auto;
+      margin: 0;
+      background: #e8eef3;
+      color: #263849;
+      border: 1px solid var(--line);
+    }
+    .mode-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .plot-summary-controls { display: grid; grid-template-columns: minmax(260px, 380px) 1fr; gap: 12px; align-items: end; margin: 12px 0; }
+    .plot-preview { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 12px; margin-bottom: 14px; }
+    .plot-preview h2 { margin: 0 0 8px; font-size: 15px; }
+    .plot-preview img, .plot-card img {
+      display: block;
+      width: 100%;
+      height: auto;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: #fff;
+    }
+    .plot-grid { display: grid; grid-template-columns: repeat(2, minmax(280px, 1fr)); gap: 12px; }
+    .plot-group-title { grid-column: 1 / -1; font-size: 14px; font-weight: 700; margin: 4px 0 0; }
+    .plot-card { border: 1px solid var(--line); border-radius: 8px; background: #fff; padding: 10px; }
+    .plot-card .name { font-size: 13px; font-weight: 650; margin-bottom: 4px; }
+    .plot-card .desc { font-size: 12px; color: var(--muted); line-height: 1.38; margin-bottom: 8px; }
+    .plot-link-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .plot-link-row a {
+      color: var(--accent);
+      font-size: 12px;
+      text-decoration: none;
+      border: 1px solid #c6dbe3;
+      border-radius: 999px;
+      padding: 4px 8px;
+      background: #f4fafc;
+    }
+    .figure-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .chem-context { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 12px; margin: 12px 0; }
+    .context-box { border-left: 4px solid var(--accent); background: #f7fafc; border-radius: 4px; padding: 10px 12px; }
+    .context-box:nth-child(6) { border-left-color: var(--accent2); background: #f1faf7; }
+    .context-box .k { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 4px; }
+    .context-box .v { font-size: 13px; line-height: 1.42; }
+    canvas {
+      width: 100%;
+      height: 320px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      display: block;
+    }
+    .charts { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    table { border-collapse: collapse; width: 100%; min-width: 1280px; font-size: 12px; }
+    th, td { border-bottom: 1px solid var(--line); padding: 7px 6px; text-align: right; vertical-align: top; }
+    th:first-child, td:first-child, th:last-child, td:last-child { text-align: left; }
+    th { color: var(--muted); font-weight: 600; background: #f7f9fb; position: sticky; top: 0; }
+    .table-wrap { max-height: 390px; overflow: auto; border: 1px solid var(--line); border-radius: 8px; }
+    .flag { display: inline-block; border-radius: 999px; padding: 2px 7px; margin: 1px; font-size: 11px; border: 1px solid; }
+    .pass { color: var(--pass); border-color: #b9dec9; background: #eef9f2; }
+    .warn { color: var(--warn); border-color: #e6ca91; background: #fff7e8; }
+    .fail { color: var(--fail); border-color: #e4afaf; background: #fff0f0; }
+    .flag-list { display: flex; flex-wrap: wrap; gap: 6px; }
+    .monitor-guide { display: grid; grid-template-columns: minmax(260px, .9fr) minmax(300px, 1.1fr); gap: 12px; margin-top: 12px; }
+    .legend-list, .warning-list { display: grid; gap: 8px; }
+    .legend-item, .warning-item {
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px;
+      min-width: 0;
+    }
+    .legend-item { display: grid; grid-template-columns: 84px 1fr; gap: 10px; align-items: start; }
+    .legend-item .sample { border-radius: 999px; border: 1px solid; padding: 3px 8px; font-size: 11px; font-weight: 700; text-align: center; }
+    .legend-item .sample.pass { color: var(--pass); border-color: #b9dec9; background: #eef9f2; }
+    .legend-item .sample.warn { color: var(--warn); border-color: #e6ca91; background: #fff7e8; }
+    .legend-item .sample.fail { color: var(--fail); border-color: #e4afaf; background: #fff0f0; }
+    .legend-item .text, .warning-item .why { font-size: 12px; color: #405568; line-height: 1.42; }
+    .warning-item .topline { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; margin-bottom: 5px; }
+    .warning-item .count { font-size: 11px; color: var(--muted); }
+    .qc-grid-note { font-size: 12px; color: var(--muted); line-height: 1.45; margin: 0 0 10px; max-width: 980px; }
+    .qc-grid-wrap {
+      overflow: auto;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: #fff;
+      padding: 10px;
+      margin: 8px 0 12px;
+    }
+    .qc-heatmap {
+      display: grid;
+      gap: 3px;
+      align-items: center;
+      width: max-content;
+      min-width: 100%;
+    }
+    .qc-corner, .qc-time, .qc-row-label, .qc-cell {
+      min-height: 30px;
+      display: flex;
+      align-items: center;
+    }
+    .qc-corner, .qc-time {
+      color: var(--muted);
+      font-size: 11px;
+      font-weight: 650;
+    }
+    .qc-time { justify-content: center; min-width: 46px; }
+    .qc-row-label {
+      color: #53677a;
+      font-size: 11px;
+      justify-content: flex-end;
+      padding-right: 8px;
+      min-width: 170px;
+      text-align: right;
+      line-height: 1.2;
+    }
+    .qc-cell {
+      justify-content: center;
+      width: 46px;
+      height: 30px;
+      border: 1px solid #dde5ec;
+      background: #f5f8fa;
+      border-radius: 4px;
+    }
+    .qc-cell.has-flag.pass { background: #e9f6ef; border-color: #c9e7d5; }
+    .qc-cell.has-flag.warn { background: #fff6e5; border-color: #ecd49d; }
+    .qc-cell.has-flag.fail { background: #fff0f0; border-color: #e6b5b5; }
+    .qc-dot {
+      width: 15px;
+      height: 15px;
+      border-radius: 999px;
+      display: inline-block;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,.08);
+    }
+    .qc-dot.pass { background: var(--pass); }
+    .qc-dot.warn { background: #ad7100; }
+    .qc-dot.fail { background: var(--fail); }
+    .flag-explain { display: grid; gap: 6px; min-width: 220px; }
+    .flag-explain-row {
+      border-left: 3px solid var(--line);
+      padding-left: 8px;
+      font-size: 11px;
+      color: #405568;
+      line-height: 1.38;
+      text-align: left;
+    }
+    .flag-explain-row.pass { border-left-color: #77bd93; }
+    .flag-explain-row.warn { border-left-color: #d39a2c; }
+    .flag-explain-row.fail { border-left-color: #c85b5b; }
+    .flag-explain-row strong { color: #263849; }
+    .callout { border-left: 4px solid var(--accent2); padding: 10px 12px; background: #f1faf7; color: #223b35; margin-bottom: 12px; border-radius: 4px; }
+    .small { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .simple-system {
+      border: 1px solid #cbdfe4;
+      border-radius: 8px;
+      background: #ffffff;
+      padding: 16px;
+      margin-bottom: 14px;
+    }
+    .simple-header { display: grid; grid-template-columns: minmax(280px, 1fr) auto; gap: 12px; align-items: start; margin-bottom: 12px; }
+    .simple-title { font-size: 18px; font-weight: 700; margin-bottom: 5px; }
+    .simple-subtitle { font-size: 13px; color: #405568; line-height: 1.45; max-width: 780px; }
+    .simple-status {
+      border-radius: 999px;
+      padding: 7px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      border: 1px solid;
+      white-space: nowrap;
+    }
+    .simple-status.good { color: var(--pass); background: #eef9f2; border-color: #b9dec9; }
+    .simple-status.watch { color: var(--warn); background: #fff7e8; border-color: #e6ca91; }
+    .simple-status.caution { color: var(--fail); background: #fff0f0; border-color: #e4afaf; }
+    .simple-grid { display: grid; grid-template-columns: repeat(4, minmax(160px, 1fr)); gap: 10px; }
+    .simple-card { border: 1px solid var(--line); border-radius: 8px; padding: 12px; background: #fbfcfd; min-height: 118px; }
+    .simple-card .label { font-size: 11px; color: var(--muted); text-transform: uppercase; margin-bottom: 6px; }
+    .simple-card .answer { font-size: 15px; font-weight: 700; line-height: 1.28; color: #1d2c38; }
+    .simple-card .why { font-size: 12px; color: #5f6f80; line-height: 1.4; margin-top: 7px; }
+    .simple-conclusion {
+      border-top: 1px solid var(--line);
+      margin-top: 12px;
+      padding-top: 11px;
+      display: grid;
+      grid-template-columns: 130px 1fr;
+      gap: 10px;
+      align-items: start;
+    }
+    .simple-conclusion .label { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; }
+    .simple-conclusion .text { font-size: 13px; color: #263849; line-height: 1.45; }
+    .advanced-label { font-size: 12px; font-weight: 700; color: #405568; text-transform: uppercase; margin: 2px 0 10px; }
+    .beginner-stack { display: grid; gap: 12px; margin-bottom: 12px; }
+    .plain-summary { display: grid; grid-template-columns: minmax(260px, 1.1fr) minmax(260px, .9fr); gap: 12px; align-items: stretch; }
+    .summary-box { border: 1px solid var(--line); border-radius: 8px; padding: 13px; background: #fff; }
+    .summary-box .eyebrow { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: 0; margin-bottom: 5px; }
+    .summary-box .headline { font-size: 17px; font-weight: 650; line-height: 1.25; margin-bottom: 6px; }
+    .summary-box .body { font-size: 13px; color: #405568; line-height: 1.48; }
+    .analysis-steps { display: grid; grid-template-columns: repeat(5, minmax(120px, 1fr)); gap: 8px; }
+    .step-card { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; min-height: 116px; }
+    .step-card .num { width: 24px; height: 24px; border-radius: 50%; background: #e7f2f1; color: var(--accent); display: grid; place-items: center; font-weight: 700; font-size: 12px; margin-bottom: 7px; }
+    .step-card .title { font-size: 13px; font-weight: 650; margin-bottom: 5px; }
+    .step-card .text { font-size: 12px; color: var(--muted); line-height: 1.38; }
+    .formula-panel { display: grid; grid-template-columns: minmax(330px, .95fr) minmax(320px, 1.05fr); gap: 14px; align-items: start; }
+    .formula-panel > *, .explain-grid > *, .plain-summary > * { min-width: 0; }
+    .formula-stack { display: grid; gap: 10px; }
+    .equation-card {
+      border: 1px solid #cfdde7;
+      border-radius: 8px;
+      background: #fbfcfd;
+      padding: 14px;
+    }
+    .equation-kicker { font-size: 11px; text-transform: uppercase; color: var(--muted); font-weight: 700; margin-bottom: 7px; }
+    .equation-main {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 18px;
+      line-height: 1.35;
+      color: #17202a;
+      font-weight: 700;
+      overflow-x: auto;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+      white-space: nowrap;
+    }
+    .equation-main .term-cpe { color: #176b87; }
+    .equation-main .term-bulk { color: #7a5a00; }
+    .equation-main .term-cell { color: #2d8f78; }
+    .equation-pieces { display: grid; gap: 8px; margin-top: 10px; }
+    .equation-piece {
+      display: grid;
+      grid-template-columns: 90px 1fr;
+      gap: 10px;
+      align-items: start;
+      border: 1px solid var(--line);
+      border-radius: 7px;
+      background: #fff;
+      padding: 9px;
+    }
+    .equation-piece .tag {
+      border-radius: 999px;
+      padding: 3px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      text-align: center;
+      border: 1px solid;
+    }
+    .equation-piece.cpe .tag { color: #176b87; background: #edf7fa; border-color: #b9d9e3; }
+    .equation-piece.bulk .tag { color: #7a5a00; background: #fff7df; border-color: #e4ce8a; }
+    .equation-piece.cell .tag { color: #2d8f78; background: #eef9f2; border-color: #b9dec9; }
+    .equation-piece .math {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 13px;
+      color: #1d2c38;
+      line-height: 1.45;
+      overflow-x: auto;
+    }
+    .equation-piece .read {
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.35;
+      margin-top: 3px;
+    }
+    .conversion-strip {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(180px, 1fr));
+      gap: 8px;
+    }
+    .conversion {
+      border: 1px solid #d5e3dc;
+      border-radius: 8px;
+      background: #f6fbf8;
+      padding: 10px;
+    }
+    .conversion .name { font-size: 11px; color: var(--muted); text-transform: uppercase; font-weight: 700; margin-bottom: 5px; }
+    .conversion .math { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; color: #1d2c38; }
+    .conversion .read { font-size: 12px; color: #405568; line-height: 1.35; margin-top: 5px; }
+    .formula-caption-card {
+      border-left: 4px solid var(--accent);
+      border-radius: 4px;
+      background: #f7fafc;
+      padding: 10px 12px;
+    }
+    .formula-caption { font-size: 12px; color: var(--muted); line-height: 1.45; }
+    .formula-map { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px; }
+    .formula-term { border: 1px solid var(--line); border-radius: 8px; padding: 10px; background: #fff; }
+    .formula-term .symbol { font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace; font-size: 13px; font-weight: 700; color: #263849; margin-bottom: 4px; }
+    .formula-term .link { font-size: 12px; color: #405568; line-height: 1.42; }
+    .formula-term .value { font-size: 12px; color: var(--muted); margin-top: 6px; line-height: 1.35; }
+    .explain-grid { display: grid; grid-template-columns: minmax(280px, .95fr) minmax(320px, 1.05fr); gap: 12px; margin-top: 12px; }
+    .data-story { display: grid; gap: 8px; }
+    .data-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: start; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+    .data-row:last-child { border-bottom: 0; padding-bottom: 0; }
+    .data-row .k { font-size: 12px; font-weight: 650; color: #263849; }
+    .data-row .v { font-size: 12px; color: var(--muted); line-height: 1.42; }
+    .glossary { display: grid; grid-template-columns: repeat(2, minmax(220px, 1fr)); gap: 10px; }
+    .term { border: 1px solid var(--line); border-radius: 8px; padding: 11px; background: #fff; }
+    .term .name { font-size: 13px; font-weight: 700; color: #263849; margin-bottom: 4px; }
+    .term .meaning { font-size: 12px; color: #405568; line-height: 1.42; }
+    .term .read { font-size: 12px; color: var(--muted); line-height: 1.42; margin-top: 6px; }
+    .term .read strong { color: #263849; }
+    .table-note { margin: 0 0 10px; color: var(--muted); font-size: 12px; line-height: 1.45; }
+    .guide { display: grid; grid-template-columns: minmax(260px, 1fr) minmax(260px, 1fr); gap: 14px; margin-top: 12px; }
+    .guide h3 { font-size: 13px; margin: 0 0 8px; }
+    .guide ol { margin: 0; padding-left: 19px; color: #263849; font-size: 12px; line-height: 1.5; }
+    .guide dl { display: grid; grid-template-columns: 110px 1fr; gap: 6px 10px; margin: 0; font-size: 12px; line-height: 1.4; }
+    .guide dt { font-weight: 650; color: #263849; }
+    .guide dd { margin: 0; color: var(--muted); }
+    .data-format { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px; }
+    .data-format code { color: #263849; }
+    @media (max-width: 1000px) {
+      .grid, .charts, .teaching-grid, .figure-layout, .chem-context, .chem-brief, .guide, .plain-summary, .formula-panel, .formula-map, .explain-grid, .glossary, .simple-header, .simple-grid, .monitor-guide, .plot-summary-header, .plot-summary-controls, .plot-grid { grid-template-columns: 1fr; }
+      .analysis-steps { grid-template-columns: 1fr; }
+      .simple-conclusion { grid-template-columns: 1fr; }
+      .equation-piece, .conversion-strip { grid-template-columns: 1fr; }
+      .equation-piece .tag { width: max-content; }
+      main { padding: 16px 14px 30px; }
+      .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+<header>
+  <h1>Microfluidic EIS-QC Workbench</h1>
+  <div class="subtitle">A workbench for electrochemical impedance spectroscopy: public battery, corrosion, interface, and microfluidic barrier EIS data with equivalent-circuit fitting and QC views.</div>
+</header>
+<main>
+  <div class="app-tabs">
+    <button class="app-tab" data-view="variables-view">Variables Guide</button>
+    <button class="app-tab active" data-view="barrier-view">Barrier QC</button>
+    <button class="app-tab" data-view="plot-summary-view">Plot Summary</button>
+    <button class="app-tab" data-view="teaching-view">Electrochemical EIS</button>
+  </div>
+
+  <section id="variables-view" class="view">
+    <div class="panel">
+      <h2>Understand the Data and Variables</h2>
+      <div class="callout">Start here if the analysis terms feel unfamiliar. These are the same variables used later in Barrier QC, the colored monitoring grid, and the per-timepoint table.</div>
+      <div class="explain-grid">
+        <div>
+          <h3 style="font-size:13px;margin:0 0 8px;">How to read one spectrum</h3>
+          <div class="data-story">
+            <div class="data-row"><div class="k">Frequency</div><div class="v">The instrument tests many AC frequencies. Low frequencies are more sensitive to slow barrier/interface behavior; high frequencies mostly show solution and contact resistance.</div></div>
+            <div class="data-row"><div class="k">Zre</div><div class="v">The real, resistive part of impedance. This is where medium resistance and barrier resistance are most visible.</div></div>
+            <div class="data-row"><div class="k">Zim</div><div class="v">The imaginary, capacitive part. In this export it is stored as an absolute value, so the app restores the negative sign used for capacitive EIS.</div></div>
+            <div class="data-row"><div class="k">Time point</div><div class="v">Every 4 instrument rows become one spectrum. The time label comes from your time-interval setting, not from a timestamp inside the CSV.</div></div>
+            <div class="data-row"><div class="k">Fit line</div><div class="v">The red fit line is the circuit model. If it follows the measured points closely and the QC flags are mild, the derived variables are more believable.</div></div>
+          </div>
+        </div>
+        <div>
+          <h3 style="font-size:13px;margin:0 0 8px;">Variable glossary for beginners</h3>
+          <div class="glossary">
+            <div class="term"><div class="name">TEER (Ohm cm2)</div><div class="meaning">The main barrier-strength number. It is the fitted cell-layer resistance multiplied by membrane area.</div><div class="read"><strong>Read it as:</strong> higher usually means ions cross the cell layer less easily.</div></div>
+            <div class="term"><div class="name">TEER-bg</div><div class="meaning">TEER after subtracting an optional no-cell/background estimate.</div><div class="read"><strong>Read it as:</strong> the barrier signal with baseline hardware/media contribution reduced.</div></div>
+            <div class="term"><div class="name">Ccl (uF/cm2)</div><div class="meaning">Cell-layer capacitance per area. It reflects how the fitted cell layer stores charge.</div><div class="read"><strong>Read it as:</strong> a plausibility check; sudden changes may mean biology or fit instability.</div></div>
+            <div class="term"><div class="name">Rbulk (Ohm)</div><div class="meaning">Resistance of medium, channel, contacts, and geometry outside the cell layer.</div><div class="read"><strong>Read it as:</strong> should be fairly stable; drift can warn of setup problems.</div></div>
+            <div class="term"><div class="name">CLER (Ohm)</div><div class="meaning">Raw fitted cell-layer electrical resistance before area normalization.</div><div class="read"><strong>Read it as:</strong> the model's direct barrier-resistance estimate.</div></div>
+            <div class="term"><div class="name">n_CPE</div><div class="meaning">How ideal the electrode/interface capacitance looks. A perfect capacitor is close to 1.</div><div class="read"><strong>Read it as:</strong> low or drifting values can suggest dirty, rough, or unstable interfaces.</div></div>
+            <div class="term"><div class="name">chi2</div><div class="meaning">Reduced residual: how far the fitted circuit is from the measured spectrum after weighting.</div><div class="read"><strong>Read it as:</strong> lower is better; compare within the same dataset.</div></div>
+            <div class="term"><div class="name">Delta AIC</div><div class="meaning">How clearly one circuit model beats the other.</div><div class="read"><strong>Read it as:</strong> large values mean a clearer cell-layer vs background model choice.</div></div>
+            <div class="term"><div class="name">Score</div><div class="meaning">A 0-100 summary after penalties for poor fit, unstable values, wide uncertainty, or model mismatch.</div><div class="read"><strong>Read it as:</strong> a triage signal, not a final biological conclusion.</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="barrier-view" class="view active">
+  <div class="grid">
+    <section class="panel">
+      <h2>Analysis Setup</h2>
+      <label>Example dataset</label>
+      <select id="sample"></select>
+      <button id="run-sample">Run example</button>
+
+      <label>Upload cell-barrier CSV</label>
+      <input id="upload" type="file" accept=".csv,text/csv">
+      <label>Optional background CSV</label>
+      <input id="bg-upload" type="file" accept=".csv,text/csv">
+      <button class="secondary" id="run-upload">Analyze upload</button>
+
+      <div class="row">
+        <div>
+          <label>Time interval (h)</label>
+          <input id="dt" type="number" value="3" min="0.001" step="0.5">
+        </div>
+        <div>
+          <label>Max time points</label>
+          <input id="max-tp" type="number" value="12" min="1" max="80" step="1">
+        </div>
+      </div>
+      <div class="row">
+        <div>
+          <label>Bootstrap samples</label>
+          <input id="boot" type="number" value="20" min="0" max="300" step="10">
+        </div>
+        <div>
+          <label>Expected mode</label>
+          <select id="mode">
+            <option value="barrier">Barrier formation</option>
+            <option value="drug">Drug response</option>
+            <option value="background">Background/no cells</option>
+          </select>
+        </div>
+      </div>
+      <div class="check-row">
+        <input id="adaptive-qc" type="checkbox" checked>
+        <span>Adaptive QC from early baseline</span>
+      </div>
+      <label>Baseline time points</label>
+      <input id="baseline-tp" type="number" value="3" min="1" max="20" step="1">
+      <div class="status" id="status">Load an example or upload a CSV.</div>
+      <div class="data-format small">
+        <strong>Input data format.</strong> Row 0 is frequency in Hz. Every time point after that is 4 rows: <code>|Z|</code>, <code>Re(Z)</code>, <code>|Im(Z)|</code>, and phase. The fit uses frequency, <code>Re(Z)</code>, and reconstructed <code>Im(Z) = -|Im(Z)|</code>.
+      </div>
+    </section>
+
+    <section>
+      <div class="simple-system">
+        <div class="simple-header">
+          <div>
+            <div class="simple-title">Simple Interpretation System</div>
+            <div class="simple-subtitle">Use this first. It reduces the full monitoring workflow to four beginner questions: did the barrier change, is the fit trustworthy, does the hardware look stable, and what should you do next?</div>
+          </div>
+          <div class="simple-status watch" id="simple-status">Waiting for analysis</div>
+        </div>
+        <div class="simple-grid">
+          <div class="simple-card">
+            <div class="label">Barrier signal</div>
+            <div class="answer" id="simple-barrier">Run an example</div>
+            <div class="why" id="simple-barrier-why">TEER trend will appear here.</div>
+          </div>
+          <div class="simple-card">
+            <div class="label">Fit confidence</div>
+            <div class="answer" id="simple-confidence">Not checked yet</div>
+            <div class="why" id="simple-confidence-why">Model choice and quality score will appear here.</div>
+          </div>
+          <div class="simple-card">
+            <div class="label">Setup stability</div>
+            <div class="answer" id="simple-stability">Not checked yet</div>
+            <div class="why" id="simple-stability-why">Rbulk and QC flags will appear here.</div>
+          </div>
+          <div class="simple-card">
+            <div class="label">Next step</div>
+            <div class="answer" id="simple-next">Start with sample data</div>
+            <div class="why" id="simple-next-why">Advanced plots and tables remain below for deeper inspection.</div>
+          </div>
+        </div>
+        <div class="simple-conclusion">
+          <div class="label">Brief conclusion</div>
+          <div class="text" id="simple-correlation-conclusion">Run an analysis to see how TEER relates to time, capacitance, setup stability, and fit quality.</div>
+        </div>
+      </div>
+      <div class="advanced-label">Advanced monitoring and analysis</div>
+      <div class="cards" id="metrics"></div>
+      <div class="beginner-stack">
+        <div class="plain-summary">
+          <div class="summary-box">
+            <div class="eyebrow">Plain-language result</div>
+            <div class="headline" id="beginner-headline">Run an example to get a beginner summary.</div>
+            <div class="body" id="beginner-body">The app will explain whether the data looks like a cell barrier, whether the fit is trustworthy, and which numbers deserve attention first.</div>
+          </div>
+          <div class="summary-box">
+            <div class="eyebrow">What data was analyzed</div>
+            <div class="body" id="data-understanding">No data loaded yet.</div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Analysis Map</h2>
+          <div class="analysis-steps">
+            <div class="step-card"><div class="num">1</div><div class="title">Read the CSV</div><div class="text">The first row gives frequencies. Each 4-row block after that becomes one time point.</div></div>
+            <div class="step-card"><div class="num">2</div><div class="title">Build impedance</div><div class="text">The software combines real and imaginary values into complex impedance, the raw electrical response.</div></div>
+            <div class="step-card"><div class="num">3</div><div class="title">Fit a circuit</div><div class="text">It separates electrode behavior, liquid/channel resistance, and the cell-layer barrier.</div></div>
+            <div class="step-card"><div class="num">4</div><div class="title">Convert units</div><div class="text">Cell-layer resistance becomes TEER, and capacitance is normalized by membrane area.</div></div>
+            <div class="step-card"><div class="num">5</div><div class="title">Check quality</div><div class="text">The app compares models, checks stability, assigns flags, and gives a recommended action.</div></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h2>Core Formula Behind This Experiment</h2>
+          <div class="formula-panel">
+            <div class="formula-stack">
+              <div class="equation-card">
+                <div class="equation-kicker">Fitted impedance model</div>
+                <div class="equation-main">
+                  Z(f) = <span class="term-cpe">Z_CPE(f)</span> + <span class="term-bulk">Rbulk</span> + <span class="term-cell">Z_cell(f)</span>
+                </div>
+                <div class="equation-pieces">
+                  <div class="equation-piece cpe">
+                    <div class="tag">electrode</div>
+                    <div>
+                      <div class="math">Z_CPE(f) = 1 / [A_CPE * (j * 2*pi*f)^n_CPE]</div>
+                      <div class="read">Captures the non-ideal electrode/interface behavior before the cell-layer signal is interpreted.</div>
+                    </div>
+                  </div>
+                  <div class="equation-piece bulk">
+                    <div class="tag">channel</div>
+                    <div>
+                      <div class="math">Rbulk</div>
+                      <div class="read">Represents medium, channel, contact, and geometry resistance outside the biological barrier.</div>
+                    </div>
+                  </div>
+                  <div class="equation-piece cell">
+                    <div class="tag">cell layer</div>
+                    <div>
+                      <div class="math">Z_cell(f) = CLER / [1 + j * 2*pi*f * CLEC * CLER]</div>
+                      <div class="read">This is the part converted into barrier resistance and capacitance.</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              <div class="conversion-strip">
+                <div class="conversion">
+                  <div class="name">Barrier output</div>
+                  <div class="math">TEER = CLER * 0.1962 cm2</div>
+                  <div class="read">Higher TEER usually means a tighter ion barrier.</div>
+                </div>
+                <div class="conversion">
+                  <div class="name">Capacitance output</div>
+                  <div class="math">Ccl = CLEC / 0.1962 cm2</div>
+                  <div class="read">Used as a supporting plausibility marker for the fitted cell layer.</div>
+                </div>
+              </div>
+              <div class="formula-caption-card">
+                <div class="formula-caption">The experiment applies small AC signals at many frequencies. The measured response is complex impedance, <strong>Z(f)</strong>. The software fits the measured curve by adjusting the colored formula terms, then converts the cell-layer term into biological readouts like TEER and cell-layer capacitance.</div>
+              </div>
+              <div class="formula-caption-card">
+                <div class="formula-caption" id="formula-current-values">Run an analysis to see the fitted values from the final time point here.</div>
+              </div>
+            </div>
+            <div class="formula-map">
+              <div class="formula-term"><div class="symbol">f</div><div class="link">Input frequency from the CSV. It controls which physical process dominates the impedance curve.</div><div class="value">Used in Bode and Nyquist plots.</div></div>
+              <div class="formula-term"><div class="symbol">Z(f)</div><div class="link">Measured complex impedance made from <strong>Zre</strong> and <strong>Zim</strong>.</div><div class="value">Shown as measured points in the plots.</div></div>
+              <div class="formula-term"><div class="symbol">A_CPE, n_CPE</div><div class="link">Electrode/interface term. <strong>n_CPE</strong> tells how ideal or non-ideal the interface looks.</div><div class="value">Analyzed as n_CPE and A_CPE.</div></div>
+              <div class="formula-term"><div class="symbol">Rbulk</div><div class="link">Resistance of medium, channel, contacts, and geometry outside the cell layer.</div><div class="value">Analyzed as Rbulk.</div></div>
+              <div class="formula-term"><div class="symbol">CLER</div><div class="link">Fitted cell-layer resistance before area normalization.</div><div class="value">Converted into TEER.</div></div>
+              <div class="formula-term"><div class="symbol">CLEC</div><div class="link">Fitted cell-layer capacitance. It describes charge storage across the cell layer.</div><div class="value">Converted into Ccl.</div></div>
+              <div class="formula-term"><div class="symbol">TEER</div><div class="link">Barrier resistance normalized by membrane area: <strong>CLER * 0.1962 cm2</strong>.</div><div class="value">Main barrier-strength output.</div></div>
+              <div class="formula-term"><div class="symbol">chi2 / AIC</div><div class="link">Not part of the biological circuit. These judge whether the fitted formula is believable.</div><div class="value">Used for QC flags and model selection.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="panel">
+        <div class="callout" id="source">No analysis loaded.</div>
+        <h2>Workflow QC Summary</h2>
+        <div class="flag-list" id="series-flags"></div>
+        <h3 style="font-size:13px;margin:12px 0 6px;">Colored QC Grid</h3>
+        <p class="qc-grid-note">This monitoring grid summarizes QC over time: each column is a time point, each row is a QC/model flag, and each colored dot means that flag appeared at that time. Hover a dot to see why it was unusual.</p>
+        <div class="qc-grid-wrap">
+          <div id="qc-heatmap" class="qc-heatmap">
+            <div class="small">Run an analysis to show the colored monitoring grid.</div>
+          </div>
+        </div>
+        <div class="monitor-guide">
+          <div>
+            <h3 style="font-size:13px;margin:0 0 8px;">Color meaning</h3>
+            <div class="legend-list">
+              <div class="legend-item"><div class="sample pass">Green</div><div class="text"><strong>Expected or passed.</strong> The check supports a usable interpretation, such as choosing the intended cell-layer model.</div></div>
+              <div class="legend-item"><div class="sample warn">Yellow</div><div class="text"><strong>Inspect before reporting.</strong> The point may still be useful, but one variable looks unusual, uncertain, or different from the early baseline.</div></div>
+              <div class="legend-item"><div class="sample fail">Red</div><div class="text"><strong>Do not trust blindly.</strong> The fit is poor enough that the fitted biological variables may be misleading.</div></div>
+            </div>
+          </div>
+          <div>
+            <h3 style="font-size:13px;margin:0 0 8px;">Main reasons in this run</h3>
+            <div class="warning-list" id="monitor-warning-list">
+              <div class="warning-item"><div class="why">Run an analysis to see which warnings occurred most often and what each one means.</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="tabs">
+        <button class="tab active" data-tab="teer">TEER / Ccl</button>
+        <button class="tab" data-tab="bode">Bode</button>
+        <button class="tab" data-tab="nyquist">Nyquist</button>
+      </div>
+      <div class="charts" id="chart-panel">
+        <canvas id="chart-a"></canvas>
+        <canvas id="chart-b"></canvas>
+      </div>
+      <div class="panel" style="margin-top:12px;">
+        <h2>Per-Timepoint Fit and QC Table</h2>
+        <p class="table-note">Start with <strong>Model</strong>, <strong>TEER</strong>, <strong>Ccl</strong>, <strong>Rbulk</strong>, <strong>chi2</strong>, and <strong>QC</strong>. The new <strong>Why flagged</strong> column translates red/yellow/green signs into beginner language beside each time point.</p>
+        <button class="secondary" id="download-csv" style="width:auto;margin:0 0 10px;">Download QC CSV</button>
+        <div class="table-wrap">
+          <table id="result-table"></table>
+        </div>
+      </div>
+    </section>
+  </div>
+  </section>
+
+  <section id="plot-summary-view" class="view">
+    <div class="panel">
+      <div class="plot-summary-header">
+        <div>
+          <div class="plot-summary-title">Plot Summary</div>
+          <div class="small">Preview the plot categories generated by the private analysis workflow. The recommended view overlays retained points and outliers in the same figure; full and filtered plot sets can be regenerated from user-supplied data.</div>
+        </div>
+        <div class="plot-summary-tools">
+          <button class="mode-btn active" data-plot-mode="mentor">Mentor overlay</button>
+          <button class="mode-btn" data-plot-mode="full">With outliers</button>
+          <button class="mode-btn" data-plot-mode="filtered">Without outliers</button>
+        </div>
+      </div>
+      <div class="callout" id="plot-summary-note">Mentor overlay: normal retained points are solid filled markers, while outlier/anomalous points are shown as open markers with dotted lines in the same figure.</div>
+      <div class="plot-summary-controls">
+        <div>
+          <label style="margin-top:0;">Variable</label>
+          <select id="plot-variable-select"></select>
+        </div>
+        <div class="small" id="plot-variable-description">Choose a variable to preview its plot.</div>
+      </div>
+      <div class="plot-preview">
+        <h2 id="plot-preview-title">Selected Plot</h2>
+        <img id="plot-preview-img" alt="Selected plot preview">
+        <div class="plot-link-row" id="plot-summary-links"></div>
+      </div>
+      <h2 style="font-size:15px;margin:0 0 10px;">All Variable Plots</h2>
+      <div class="plot-grid" id="plot-gallery"></div>
+    </div>
+  </section>
+
+  <section id="teaching-view" class="view">
+    <div class="teaching-grid">
+      <aside class="panel">
+        <h2>Electrochemical Data Sources</h2>
+        <div class="callout">The common object is complex impedance. The chemical interpretation changes by system: electrolyte resistance, interface polarization, charge-transfer resistance, coating/passivation, diffusion, or biological ion-barrier resistance.</div>
+        <div class="dataset-list" id="teaching-datasets"></div>
+      </aside>
+
+      <section>
+        <div class="chem-brief">
+          <div class="chem-card"><div class="title">Battery</div><div class="body">Electrode/electrolyte interface, SEI/contact resistance, cycling-dependent impedance.</div></div>
+          <div class="chem-card"><div class="title">Corrosion</div><div class="body">Metal/electrolyte reactions, passivation, coating-controlled ion transport.</div></div>
+          <div class="chem-card"><div class="title">Generic Interface</div><div class="body">Raw EIS structure, electrolyte resistance, non-ideal interfacial capacitance.</div></div>
+          <div class="chem-card"><div class="title">Microfluidic Barrier</div><div class="body">Medium conduction plus cell-layer resistance to ionic transport.</div></div>
+        </div>
+        <div class="cards" id="teaching-metrics"></div>
+        <div class="panel" style="margin-top:12px;">
+          <h2>Dataset-Specific Visualization</h2>
+          <div class="plot-controls">
+            <div>
+              <label style="margin-top:0;">Dataset</label>
+              <select id="electrochem-figure-select"></select>
+            </div>
+            <button class="secondary" id="show-overview">Show overview</button>
+          </div>
+          <div class="chem-context">
+            <div class="context-box"><div class="k">Dataset background</div><div class="v" id="electrochem-background"></div></div>
+            <div class="context-box"><div class="k">Chemical connection</div><div class="v" id="electrochem-focus"></div></div>
+            <div class="context-box"><div class="k">What to read from the plots</div><div class="v" id="electrochem-read"></div></div>
+            <div class="context-box"><div class="k">How parameters connect to chemistry</div><div class="v" id="electrochem-parameters"></div></div>
+            <div class="context-box"><div class="k">Model boundary</div><div class="v" id="electrochem-guidance"></div></div>
+            <div class="context-box"><div class="k">Guiding question</div><div class="v" id="electrochem-question"></div></div>
+            <div class="context-box"><div class="k">Student task</div><div class="v" id="electrochem-task"></div></div>
+          </div>
+          <div class="figure-layout">
+            <div>
+              <h2>Nyquist</h2>
+              <div class="svg-wrap" id="electrochem-nyquist-single"></div>
+            </div>
+            <div>
+              <h2>Bode</h2>
+              <div class="svg-wrap" id="electrochem-bode-single"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="panel" style="margin-top:12px;">
+          <h2>Electrochemical Equivalent-Circuit Fit</h2>
+          <div class="small">First-pass model: <code>Z = Rs + (Rct || CPE)</code>. Use it to start the chemical interpretation, then inspect residuals and parameter bounds before accepting the circuit.</div>
+          <div class="table-wrap" style="margin-top:10px;">
+            <table id="teaching-table"></table>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <button class="tab active" data-teaching-tab="overview">Overview</button>
+          <button class="tab" data-teaching-tab="corrosion">Corrosion Shapes</button>
+          <button class="tab" data-teaching-tab="notes">Framework Notes</button>
+        </div>
+        <div class="panel" id="teaching-public-panel">
+          <h2>Overview Nyquist</h2>
+          <div class="svg-wrap" id="teaching-nyquist"></div>
+        </div>
+        <div class="panel" id="teaching-corrosion-panel" style="display:none;">
+          <h2>Corrosion / Passivation / Coating Shapes</h2>
+          <div class="svg-wrap" id="teaching-corrosion-nyquist"></div>
+        </div>
+        <div class="panel" id="teaching-notes-panel" style="display:none;">
+          <h2>Framework Notes</h2>
+          <div class="notes" id="teaching-notes"></div>
+        </div>
+      </section>
+    </div>
+  </section>
+</main>
+<script>
+let DATA = null;
+let activeTab = "teer";
+let TEACHING = null;
+let teachingTab = "overview";
+const API_BASE = window.location.protocol === "file:" ? "http://127.0.0.1:8501" : "";
+const PUBLIC_CODE_ONLY = true;
+let sampleDatasetsAvailable = false;
+let plotSummaryMode = "mentor";
+let plotSummaryVariable = "TEER_Ohm_cm2";
+
+const PLOT_REPORTS = {};
+
+const PLOT_VARIABLES = [
+  {key:"TEER_Ohm_cm2", title:"TEER", file:"TEER_Ohm_cm2_vs_time.png", overlayFile:"TEER_Ohm_cm2_overlay_outliers.png", role:"body", desc:"Barrier resistance normalized to chip area. This is the main cell-layer strength trend."},
+  {key:"Ccl_uF_cm2", title:"Cell-layer capacitance, Ccl", file:"Ccl_uF_cm2_vs_time.png", overlayFile:"Ccl_uF_cm2_overlay_outliers.png", role:"body", desc:"Capacitance normalized to chip area. Use it as a support variable for cell-layer plausibility."},
+  {key:"quality_score", title:"QC quality score", file:"quality_score_vs_time.png", overlayFile:"quality_score_overlay_outliers.png", role:"body", desc:"Overall QC trust score from 0 to 100."},
+  {key:"fchar_Hz", title:"Characteristic frequency", file:"fchar_Hz_vs_time.png", overlayFile:"fchar_Hz_overlay_outliers.png", role:"appendix", desc:"Frequency scale from the fitted cell-layer RC term."},
+  {key:"Rbulk_Ohm", title:"Bulk / medium resistance, Rbulk", file:"Rbulk_Ohm_vs_time.png", overlayFile:"Rbulk_Ohm_overlay_outliers.png", role:"appendix", desc:"Checks medium, channel filling, contacts, and geometry stability."},
+  {key:"A_CPE", title:"Electrode CPE scale, A_CPE", file:"A_CPE_vs_time.png", overlayFile:"A_CPE_overlay_outliers.png", role:"appendix", desc:"Electrode/interface constant phase element scale."},
+  {key:"n_CPE", title:"Electrode CPE exponent, n_CPE", file:"n_CPE_vs_time.png", overlayFile:"n_CPE_overlay_outliers.png", role:"appendix", desc:"How ideal the electrode/interface capacitive behavior looks."},
+  {key:"CLER_Ohm", title:"Raw cell-layer resistance, CLER", file:"CLER_Ohm_vs_time.png", overlayFile:"CLER_Ohm_overlay_outliers.png", role:"appendix", desc:"Cell-layer resistance before area normalization."},
+  {key:"CLEC_F", title:"Raw cell-layer capacitance, CLEC", file:"CLEC_F_vs_time.png", overlayFile:"CLEC_F_overlay_outliers.png", role:"appendix", desc:"Cell-layer capacitance before area normalization."},
+  {key:"chi2_red", title:"Reduced chi-square", file:"chi2_red_vs_time.png", overlayFile:"chi2_red_overlay_outliers.png", role:"appendix", desc:"Fit error. High values mean the circuit is not matching the spectrum well."},
+  {key:"weighted_sse", title:"Weighted SSE", file:"weighted_sse_vs_time.png", overlayFile:"weighted_sse_overlay_outliers.png", role:"appendix", desc:"Total weighted fit residual across the spectrum."},
+  {key:"aic_cell_layer", title:"Cell-layer model AIC", file:"aic_cell_layer_vs_time.png", overlayFile:"aic_cell_layer_overlay_outliers.png", role:"appendix", desc:"Information criterion for the cell-layer circuit. Lower is better."},
+  {key:"aic_background", title:"Background model AIC", file:"aic_background_vs_time.png", overlayFile:"aic_background_overlay_outliers.png", role:"appendix", desc:"Information criterion for the no-cell/background circuit. Lower is better."},
+  {key:"delta_AIC", title:"Delta AIC", file:"delta_AIC_vs_time.png", overlayFile:"delta_AIC_overlay_outliers.png", role:"appendix", desc:"How clearly the best model beats the next best model."},
+  {key:"model_confidence", title:"Model-selection confidence", file:"model_confidence_vs_time.png", overlayFile:"model_confidence_overlay_outliers.png", role:"appendix", desc:"AIC-weight confidence for the selected model."}
+];
+
+const el = id => document.getElementById(id);
+
+function apiUrl(path) {
+  return `${API_BASE}${path}`;
+}
+
+function friendlyError(err) {
+  const msg = err && err.message ? err.message : String(err);
+  if (msg.includes("Failed to fetch") || msg.includes("NetworkError")) {
+    return "Could not reach the local analysis server. Start it with python3 qc_workbench_server.py and open http://127.0.0.1:8501, or keep this file page open while the server is running.";
+  }
+  return msg;
+}
+
+function fmt(x, digits=3) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "NA";
+  const ax = Math.abs(x);
+  if (ax >= 1000 || ax < 0.001 && ax > 0) return Number(x).toExponential(2);
+  return Number(x).toFixed(digits);
+}
+
+function escapeHtml(value) {
+  return String(value ?? "")
+    .replaceAll("&", "&amp;")
+    .replaceAll("<", "&lt;")
+    .replaceAll(">", "&gt;")
+    .replaceAll('"', "&quot;");
+}
+
+async function loadDatasets() {
+  const res = await fetch(apiUrl("/api/datasets"));
+  const rows = await res.json();
+  sampleDatasetsAvailable = Array.isArray(rows) && rows.length > 0;
+  if (sampleDatasetsAvailable) {
+    el("sample").innerHTML = rows.map(r => `<option value="${r.label}">${r.label}</option>`).join("");
+    el("run-sample").disabled = false;
+  } else {
+    el("sample").innerHTML = `<option>No bundled examples in public release</option>`;
+    el("run-sample").disabled = true;
+  }
+}
+
+async function loadTeachingData() {
+  if (TEACHING) return;
+  const res = await fetch(apiUrl("/api/electrochemical_eis"));
+  const json = await res.json();
+  if (!res.ok || json.error) throw new Error(json.error || "electrochemical data failed");
+  TEACHING = json;
+  renderTeaching();
+}
+
+function numeric(value) {
+  const n = Number(value);
+  return Number.isFinite(n) ? n : null;
+}
+
+function fmtPlain(x, digits=0) {
+  if (x === null || x === undefined || Number.isNaN(x)) return "NA";
+  return Number(x).toLocaleString(undefined, {maximumFractionDigits: digits});
+}
+
+function renderTeachingMetrics() {
+  const datasets = (TEACHING.registry && TEACHING.registry.datasets) || [];
+  const rows = TEACHING.summary_rows || [];
+  const systems = new Set(rows.map(r => r.system_type)).size;
+  const fitted = rows.length;
+  const batteryRows = rows.filter(r => (r.system_type || "").includes("battery")).length;
+  const cards = [
+    ["Datasets", datasets.length, "registered public/local sources"],
+    ["Fitted spectra", fitted, "first-pass circuit fits"],
+    ["System types", systems, "interfaces and barriers"],
+    ["Battery examples", batteryRows, "cycle-dependent EIS sheets"],
+    ["Model", "Rs + Rct||CPE", "first-pass circuit"],
+    ["Bridge case", "microfluidic", "bioelectrochemical barrier"]
+  ];
+  el("teaching-metrics").innerHTML = cards.map(c => `<div class="metric"><div class="k">${c[0]}</div><div class="v">${escapeHtml(c[1])}</div><div class="s">${escapeHtml(c[2])}</div></div>`).join("");
+}
+
+function renderTeachingDatasets() {
+  const datasets = (TEACHING.registry && TEACHING.registry.datasets) || [];
+  el("teaching-datasets").innerHTML = datasets.map(d => {
+    const doi = d.doi ? `DOI ${d.doi}` : d.source || "";
+    return `<div class="dataset-item">
+      <div class="name">${escapeHtml(d.title || d.id)}</div>
+      <div class="meta">${escapeHtml(d.source || "")} | ${escapeHtml(d.license || "")}</div>
+      <div class="meta">${escapeHtml(doi)}</div>
+      <div class="meta">${escapeHtml(d.chemical_focus || "")}</div>
+    </div>`;
+  }).join("");
+}
+
+function renderTeachingTable() {
+  const rows = TEACHING.summary_rows || [];
+  const header = ["Example","System","Freq range","Rs","Rct","CPE alpha","chi2","RMSE","Chemical focus"];
+  const html = [`<tr>${header.map(h => `<th>${h}</th>`).join("")}</tr>`];
+  for (const r of rows) {
+    html.push(`<tr>
+      <td>${escapeHtml(r.label)}</td>
+      <td>${escapeHtml(r.system_type)}</td>
+      <td>${fmt(numeric(r.freq_min_Hz),3)}-${fmt(numeric(r.freq_max_Hz),3)} Hz</td>
+      <td>${fmt(numeric(r.Rs_Ohm),3)}</td>
+      <td>${fmt(numeric(r.Rct_Ohm),3)}</td>
+      <td>${fmt(numeric(r.alpha_CPE),3)}</td>
+      <td>${fmt(numeric(r.chi2_red),5)}</td>
+      <td>${fmt(numeric(r.rmse_abs_Ohm),3)}</td>
+      <td>${escapeHtml(r.chemistry_focus)}</td>
+    </tr>`);
+  }
+  el("teaching-table").innerHTML = html.join("");
+}
+
+function renderFigureSelector() {
+  const figures = TEACHING.figures || [];
+  const select = el("electrochem-figure-select");
+  select.innerHTML = figures.map((f, i) => `<option value="${i}">${escapeHtml(f.label)}</option>`).join("");
+  select.onchange = () => renderSelectedElectrochemFigure(Number(select.value || 0));
+  renderSelectedElectrochemFigure(0);
+}
+
+function renderSelectedElectrochemFigure(index) {
+  const figures = TEACHING.figures || [];
+  const figure = figures[index];
+  if (!figure) {
+    el("electrochem-background").textContent = "";
+    el("electrochem-focus").textContent = "";
+    el("electrochem-read").textContent = "";
+    el("electrochem-parameters").textContent = "";
+    el("electrochem-guidance").textContent = "";
+    el("electrochem-question").textContent = "";
+    el("electrochem-task").textContent = "";
+    el("electrochem-nyquist-single").innerHTML = "<p class='small'>No dataset selected.</p>";
+    el("electrochem-bode-single").innerHTML = "<p class='small'>No dataset selected.</p>";
+    return;
+  }
+  el("electrochem-background").textContent = figure.background || "";
+  el("electrochem-focus").textContent = figure.chemistry_focus || "";
+  el("electrochem-read").textContent = figure.what_to_read || "";
+  el("electrochem-parameters").textContent = figure.parameter_story || "";
+  el("electrochem-guidance").textContent = figure.model_guidance || "";
+  el("electrochem-question").textContent = figure.guiding_question || "";
+  el("electrochem-task").textContent = figure.student_task || "";
+  el("electrochem-nyquist-single").innerHTML = figure.nyquist_svg || "<p class='small'>No Nyquist figure available.</p>";
+  el("electrochem-bode-single").innerHTML = figure.bode_svg || "<p class='small'>No frequency axis is available for Bode plotting; use this dataset as a Nyquist-shape example.</p>";
+}
+
+function renderTeachingPanels() {
+  el("teaching-nyquist").innerHTML = TEACHING.nyquist_svg || "<p class='small'>Nyquist SVG not generated yet.</p>";
+  el("teaching-corrosion-nyquist").innerHTML = TEACHING.corrosion_nyquist_svg || "<p class='small'>Corrosion SVG not generated yet.</p>";
+  el("teaching-notes").textContent = TEACHING.notes_markdown || "Framework notes not generated yet.";
+}
+
+function renderTeaching() {
+  renderTeachingMetrics();
+  renderTeachingDatasets();
+  renderTeachingTable();
+  renderFigureSelector();
+  renderTeachingPanels();
+}
+
+function renderPlotSummarySelector() {
+  const select = el("plot-variable-select");
+  if (!select) return;
+  select.innerHTML = PLOT_VARIABLES.map(v => `<option value="${v.key}">${escapeHtml(v.title)}</option>`).join("");
+  select.value = plotSummaryVariable;
+}
+
+function renderPlotSummary() {
+  const variable = PLOT_VARIABLES.find(v => v.key === plotSummaryVariable) || PLOT_VARIABLES[0];
+  plotSummaryVariable = variable.key;
+
+  document.querySelectorAll("[data-plot-mode]").forEach(btn => {
+    btn.classList.toggle("active", btn.dataset.plotMode === plotSummaryMode);
+  });
+  el("plot-summary-note").textContent = "Public code-only release: generated reports, private experiment plots, and analyzed data tables are intentionally not bundled. Use Barrier QC to upload your own CSV data, then generate local reports in your private workspace.";
+  el("plot-variable-select").value = variable.key;
+  el("plot-variable-description").textContent = variable.desc;
+  el("plot-preview-title").textContent = `${variable.title} (report asset not bundled)`;
+  const preview = el("plot-preview-img");
+  preview.removeAttribute("src");
+  preview.alt = "Generated plot image is not bundled in the public code-only release.";
+  el("plot-summary-links").innerHTML = "";
+
+  const card = v => `
+      <div class="plot-card">
+        <div class="name">${escapeHtml(v.title)}</div>
+        <div class="desc">${escapeHtml(v.desc)}</div>
+        <div class="small">Generated locally from user-supplied data; not included in this public repository.</div>
+      </div>`;
+  const body = PLOT_VARIABLES.filter(v => v.role === "body").map(card).join("");
+  const appendix = PLOT_VARIABLES.filter(v => v.role !== "body").map(card).join("");
+  el("plot-gallery").innerHTML = `
+    <div class="plot-group-title">Main-text figures</div>
+    ${body}
+    <div class="plot-group-title">Appendix / supplementary physical variables</div>
+    ${appendix}
+  `;
+}
+
+function showTeachingTab(tab) {
+  teachingTab = tab;
+  el("teaching-public-panel").style.display = tab === "overview" ? "" : "none";
+  el("teaching-corrosion-panel").style.display = tab === "corrosion" ? "" : "none";
+  el("teaching-notes-panel").style.display = tab === "notes" ? "" : "none";
+}
+
+function params() {
+  return new URLSearchParams({
+    label: el("sample").value,
+    time_interval_h: el("dt").value,
+    max_timepoints: el("max-tp").value,
+    bootstrap_n: el("boot").value,
+    expected_mode: el("mode").value,
+    adaptive_qc: el("adaptive-qc").checked ? "true" : "false",
+    baseline_timepoints: el("baseline-tp").value
+  });
+}
+
+function setBusy(on, msg) {
+  el("run-sample").disabled = on || !sampleDatasetsAvailable;
+  el("run-upload").disabled = on;
+  el("status").textContent = msg || "";
+}
+
+async function runSample() {
+  if (!sampleDatasetsAvailable) {
+    el("status").textContent = "No bundled examples are included in the public release. Upload your own CSV to analyze.";
+    return;
+  }
+  setBusy(true, "Fitting spectra and bootstrapping confidence intervals...");
+  try {
+    const res = await fetch(apiUrl(`/api/analyze_sample?${params().toString()}`));
+    const json = await res.json();
+    if (!res.ok || json.error) throw new Error(json.error || "analysis failed");
+    DATA = json;
+    render();
+    setBusy(false, "Analysis complete.");
+  } catch (err) {
+    setBusy(false, `Error: ${friendlyError(err)}`);
+  }
+}
+
+function readFile(input) {
+  return new Promise((resolve, reject) => {
+    if (!input.files || !input.files[0]) { resolve(null); return; }
+    const reader = new FileReader();
+    reader.onload = () => resolve({name: input.files[0].name, text: reader.result});
+    reader.onerror = reject;
+    reader.readAsText(input.files[0]);
+  });
+}
+
+async function runUpload() {
+  const file = await readFile(el("upload"));
+  if (!file) { el("status").textContent = "Choose a cell-barrier CSV first."; return; }
+  const bg = await readFile(el("bg-upload"));
+  setBusy(true, "Analyzing upload...");
+  try {
+    const res = await fetch(apiUrl("/api/analyze_upload"), {
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        filename: file.name,
+        csv_text: file.text,
+        background_csv_text: bg ? bg.text : "",
+        time_interval_h: Number(el("dt").value),
+        max_timepoints: Number(el("max-tp").value),
+        bootstrap_n: Number(el("boot").value),
+        expected_mode: el("mode").value,
+        adaptive_qc: el("adaptive-qc").checked,
+        baseline_timepoints: Number(el("baseline-tp").value)
+      })
+    });
+    const json = await res.json();
+    if (!res.ok || json.error) throw new Error(json.error || "analysis failed");
+    DATA = json;
+    render();
+    setBusy(false, "Upload analysis complete.");
+  } catch (err) {
+    setBusy(false, `Error: ${friendlyError(err)}`);
+  }
+}
+
+const FLAG_GUIDE = {
+  OK: {
+    plain: "Basic fit checks passed.",
+    unusual: "Nothing obvious was unusual in the fixed QC checks.",
+    variable: "overall fit"
+  },
+  POOR_FIT: {
+    plain: "The circuit does not follow the measured spectrum closely.",
+    unusual: "chi2_red is above 0.02, so residual error is higher than the screening limit.",
+    variable: "chi2_red"
+  },
+  BAD_FIT: {
+    plain: "The fitted curve is unreliable for reporting exact biological numbers.",
+    unusual: "chi2_red is above 0.08, which is treated as a failure-level mismatch.",
+    variable: "chi2_red"
+  },
+  RBULK_RANGE: {
+    plain: "The liquid/channel resistance is outside the expected microfluidic range.",
+    unusual: "Rbulk should usually stay between about 30 and 600 Ohm in this workflow.",
+    variable: "Rbulk"
+  },
+  ELECTRODE_CPE: {
+    plain: "The electrode/interface looks non-ideal.",
+    unusual: "n_CPE is below 0.45, which can happen with fouling, poor contact, or unstable electrode behavior.",
+    variable: "n_CPE"
+  },
+  CCL_RANGE: {
+    plain: "The fitted cell-layer capacitance is outside the broad biological plausibility range.",
+    unusual: "Ccl should usually sit around 0.05-200 uF/cm2 for a cell-layer interpretation.",
+    variable: "Ccl"
+  },
+  WIDE_CI: {
+    plain: "TEER uncertainty is wide.",
+    unusual: "The 95% interval is more than 1.5 times the TEER estimate, so the exact TEER value is shaky.",
+    variable: "TEER confidence interval"
+  },
+  NO_CI: {
+    plain: "The bootstrap did not produce a reliable TEER interval.",
+    unusual: "Too few successful refits means uncertainty could not be summarized well.",
+    variable: "TEER confidence interval"
+  },
+  ADAPTIVE_RBULK: {
+    plain: "Rbulk drifted away from this run's early baseline.",
+    unusual: "The channel/media resistance changed more than expected from the first baseline time points.",
+    variable: "Rbulk"
+  },
+  ADAPTIVE_POOR_FIT: {
+    plain: "Fit residuals became unusually high for this specific run.",
+    unusual: "The fit may still pass broad limits, but it is worse than this experiment's own baseline.",
+    variable: "chi2_red"
+  },
+  ADAPTIVE_CCL: {
+    plain: "Ccl moved outside this run's early baseline range.",
+    unusual: "This can reflect real barrier maturation, but it can also reveal model instability.",
+    variable: "Ccl"
+  },
+  ADAPTIVE_ELECTRODE: {
+    plain: "The electrode/interface term shifted from baseline.",
+    unusual: "n_CPE became lower than expected from the early time points.",
+    variable: "n_CPE"
+  },
+  ADAPTIVE_WIDE_CI: {
+    plain: "TEER uncertainty is unusually wide for this run.",
+    unusual: "The confidence interval became much wider than the early baseline behavior.",
+    variable: "TEER confidence interval"
+  },
+  POSSIBLE_ARTIFACT_JUMP: {
+    plain: "A sudden TEER jump may be technical rather than biological.",
+    unusual: "TEER changed sharply while Rbulk, Ccl, or fit residuals also shifted.",
+    variable: "TEER plus support variables"
+  },
+  BIOLOGICALLY_PLAUSIBLE_DROP: {
+    plain: "A TEER drop is internally consistent.",
+    unusual: "The drop happened without obvious support-variable instability, so it may be biologically meaningful.",
+    variable: "TEER trend"
+  },
+  CELL_LAYER_MODEL: {
+    plain: "The cell-layer circuit is the better model.",
+    unusual: "This supports interpreting TEER and Ccl as barrier-related outputs.",
+    variable: "AIC model selection"
+  },
+  BACKGROUND_MODEL: {
+    plain: "The background/no-cell circuit is the better model.",
+    unusual: "This is good for a no-cell control, but it warns against biological TEER interpretation in a cell sample.",
+    variable: "AIC model selection"
+  },
+  MODEL_MISMATCH: {
+    plain: "The model choice conflicts with the expected sample type.",
+    unusual: "A background-like spectrum appeared where a cell-layer spectrum was expected.",
+    variable: "AIC model selection"
+  },
+  MODEL_AMBIGUOUS: {
+    plain: "The software cannot clearly choose between cell-layer and background models.",
+    unusual: "Delta AIC is small, so the biological interpretation needs nearby time points or controls.",
+    variable: "Delta AIC"
+  },
+  MODEL_SELECTION_FAILED: {
+    plain: "The automatic model comparison failed.",
+    unusual: "The system could not complete the cell-layer vs background check.",
+    variable: "model selection"
+  },
+  CELL_MODEL_IN_BACKGROUND: {
+    plain: "A cell-layer model appeared in expected-background mode.",
+    unusual: "This may indicate contamination, an incorrect mode setting, or a non-background spectrum.",
+    variable: "AIC model selection"
+  }
+};
+
+function flagGuide(flag) {
+  return FLAG_GUIDE[flag.code] || {
+    plain: flag.message || "This monitoring flag was triggered.",
+    unusual: flag.message || "Inspect this time point before interpreting it.",
+    variable: "QC"
+  };
+}
+
+function observedFlagValue(code, row) {
+  if (!row) return "";
+  const p = row.params || {};
+  const d = row.derived || {};
+  if (code.includes("RBULK")) return `Observed Rbulk: ${fmt(p.Rbulk_Ohm,1)} Ohm.`;
+  if (code.includes("CCL")) return `Observed Ccl: ${fmt(d.Ccl_uF_cm2,2)} uF/cm2.`;
+  if (code.includes("CPE") || code.includes("ELECTRODE")) return `Observed n_CPE: ${fmt(p.n_CPE,3)}.`;
+  if (code.includes("FIT") || code.includes("chi2") || code === "ADAPTIVE_POOR_FIT") return `Observed chi2_red: ${fmt(row.chi2_red,5)}.`;
+  if (code.includes("CI")) return `TEER interval: [${fmt(d.TEER_CI_low,2)}, ${fmt(d.TEER_CI_high,2)}].`;
+  if (code.includes("MODEL") || code.includes("BACKGROUND")) {
+    const ms = row.model_selection || {};
+    return `Selected model: ${escapeHtml(ms.best_model || "NA")}; Delta AIC: ${fmt(ms.delta_aic,1)}.`;
+  }
+  if (code.includes("JUMP") || code.includes("DROP")) return `Observed TEER: ${fmt(d.TEER_Ohm_cm2,2)} Ohm cm2.`;
+  return "";
+}
+
+function renderFlags(flags) {
+  return flags.map(f => {
+    const info = flagGuide(f);
+    const tip = `${info.plain} ${info.unusual}`;
+    return `<span class="flag ${f.severity}" title="${escapeHtml(tip)}">${escapeHtml(f.code)}</span>`;
+  }).join("");
+}
+
+function renderFlagExplanations(flags, row) {
+  const meaningful = flags.filter(f => f.code !== "OK");
+  if (!meaningful.length) {
+    return `<div class="flag-explain-row pass"><strong>Readable:</strong> no warning/failure flags at this time point.</div>`;
+  }
+  return meaningful.map(f => {
+    const info = flagGuide(f);
+    const observed = observedFlagValue(f.code, row);
+    return `<div class="flag-explain-row ${f.severity}">
+      <strong>${escapeHtml(info.variable)}:</strong> ${escapeHtml(info.plain)}
+      <br>${escapeHtml(info.unusual)} ${observed}
+    </div>`;
+  }).join("");
+}
+
+function renderMonitorWarnings() {
+  if (!DATA) return;
+  const counts = new Map();
+  const examples = new Map();
+  const allFlags = [...(DATA.series_flags || []), ...DATA.rows.flatMap(r => r.qc_flags || [])]
+    .filter(f => f.code !== "OK");
+  for (const f of allFlags) {
+    counts.set(f.code, (counts.get(f.code) || 0) + 1);
+    if (!examples.has(f.code)) examples.set(f.code, f);
+  }
+  const ranked = [...counts.entries()].sort((a, b) => b[1] - a[1]).slice(0, 5);
+  if (!ranked.length) {
+    el("monitor-warning-list").innerHTML = `<div class="warning-item"><div class="why">No major monitoring warnings were triggered. Still inspect TEER, Ccl, Rbulk, and the raw fit plots before final reporting.</div></div>`;
+    return;
+  }
+  el("monitor-warning-list").innerHTML = ranked.map(([code, count]) => {
+    const flag = examples.get(code);
+    const info = flagGuide(flag);
+    return `<div class="warning-item">
+      <div class="topline">${renderFlags([flag])}<span class="count">${count} occurrence${count === 1 ? "" : "s"}</span></div>
+      <div class="why"><strong>${escapeHtml(info.variable)}:</strong> ${escapeHtml(info.plain)} ${escapeHtml(info.unusual)}</div>
+    </div>`;
+  }).join("");
+}
+
+const QC_GRID_ORDER = [
+  "POOR_FIT",
+  "BAD_FIT",
+  "RBULK_RANGE",
+  "ELECTRODE_CPE",
+  "CCL_RANGE",
+  "WIDE_CI",
+  "NO_CI",
+  "ADAPTIVE_RBULK",
+  "ADAPTIVE_POOR_FIT",
+  "ADAPTIVE_CCL",
+  "ADAPTIVE_ELECTRODE",
+  "ADAPTIVE_WIDE_CI",
+  "POSSIBLE_ARTIFACT_JUMP",
+  "BIOLOGICALLY_PLAUSIBLE_DROP",
+  "CELL_LAYER_MODEL",
+  "BACKGROUND_MODEL",
+  "MODEL_AMBIGUOUS",
+  "MODEL_MISMATCH",
+  "MODEL_SELECTION_FAILED",
+  "CELL_MODEL_IN_BACKGROUND"
+];
+
+function renderQcHeatmap() {
+  if (!DATA || !DATA.rows || !DATA.rows.length) return;
+  const rows = DATA.rows;
+  const present = new Set(rows.flatMap(r => (r.qc_flags || []).map(f => f.code)).filter(code => code !== "OK"));
+  const codes = QC_GRID_ORDER.filter(code => present.has(code));
+  for (const code of present) {
+    if (!codes.includes(code)) codes.push(code);
+  }
+  if (!codes.length) {
+    el("qc-heatmap").innerHTML = `<div class="small">No time-point QC flags were triggered. The run still needs normal review of TEER, Ccl, Rbulk, and fit plots.</div>`;
+    return;
+  }
+
+  const html = [];
+  const columns = `minmax(170px, 1.2fr) repeat(${rows.length}, 46px)`;
+  html.push(`<div class="qc-heatmap" style="grid-template-columns:${columns};">`);
+  html.push(`<div class="qc-corner">Flag / time</div>`);
+  for (const row of rows) {
+    html.push(`<div class="qc-time" title="${escapeHtml(fmt(row.time_h,2) + " h")}">${escapeHtml(row.label)}</div>`);
+  }
+  for (const code of codes) {
+    const info = FLAG_GUIDE[code] || {plain: "This monitoring flag was triggered.", unusual: "Inspect this time point.", variable: "QC"};
+    html.push(`<div class="qc-row-label" title="${escapeHtml(info.plain + " " + info.unusual)}">${escapeHtml(code)}</div>`);
+    for (const row of rows) {
+      const flag = (row.qc_flags || []).find(f => f.code === code);
+      if (!flag) {
+        html.push(`<div class="qc-cell" title="${escapeHtml(row.label + ": " + code + " not triggered")}"></div>`);
+        continue;
+      }
+      const guide = flagGuide(flag);
+      const observed = observedFlagValue(code, row);
+      const tip = `${row.label}: ${code}. ${guide.plain} ${guide.unusual} ${observed}`;
+      html.push(`<div class="qc-cell has-flag ${flag.severity}" title="${escapeHtml(tip)}"><span class="qc-dot ${flag.severity}"></span></div>`);
+    }
+  }
+  html.push(`</div>`);
+  el("qc-heatmap").innerHTML = html.join("");
+}
+
+function trendLabel(values, unit) {
+  if (!values.length) return "No values available.";
+  const first = values[0];
+  const last = values[values.length - 1];
+  const delta = last - first;
+  const pct = first ? delta / Math.abs(first) * 100 : 0;
+  if (Math.abs(pct) < 10) return `stayed broadly stable (${fmt(first,2)} to ${fmt(last,2)} ${unit}).`;
+  return `${delta > 0 ? "increased" : "decreased"} from ${fmt(first,2)} to ${fmt(last,2)} ${unit} (${fmtPlain(Math.abs(pct),0)}%).`;
+}
+
+function modelSummary(rows) {
+  const counts = {};
+  for (const r of rows) {
+    const model = (r.model_selection && r.model_selection.best_model) || "unknown";
+    counts[model] = (counts[model] || 0) + 1;
+  }
+  const parts = Object.entries(counts).map(([k,v]) => `${v} time point${v === 1 ? "" : "s"} preferred ${k.replaceAll("_", " ")} model`);
+  return parts.length ? parts.join(", ") : "no model selections";
+}
+
+function severitySummary(flags) {
+  const fail = flags.filter(f => f.severity === "fail").length;
+  const warn = flags.filter(f => f.severity === "warn").length;
+  if (fail) return `${fail} fail flag${fail === 1 ? "" : "s"} and ${warn} warning${warn === 1 ? "" : "s"}`;
+  if (warn) return `${warn} warning${warn === 1 ? "" : "s"}`;
+  return "no series-level warnings";
+}
+
+function correlation(xs, ys) {
+  const pairs = xs.map((x, i) => [Number(x), Number(ys[i])])
+    .filter(([x, y]) => Number.isFinite(x) && Number.isFinite(y));
+  if (pairs.length < 3) return null;
+  const xMean = pairs.reduce((s, p) => s + p[0], 0) / pairs.length;
+  const yMean = pairs.reduce((s, p) => s + p[1], 0) / pairs.length;
+  let num = 0, xd = 0, yd = 0;
+  for (const [x, y] of pairs) {
+    const dx = x - xMean;
+    const dy = y - yMean;
+    num += dx * dy;
+    xd += dx * dx;
+    yd += dy * dy;
+  }
+  const den = Math.sqrt(xd * yd);
+  return den > 0 ? num / den : null;
+}
+
+function correlationPhrase(r, positiveText, negativeText, weakText) {
+  if (r === null || !Number.isFinite(r)) return weakText;
+  const strength = Math.abs(r) >= 0.7 ? "strong" : Math.abs(r) >= 0.4 ? "moderate" : "weak";
+  if (Math.abs(r) < 0.25) return `${weakText} (r=${fmt(r,2)})`;
+  return `${strength} ${r > 0 ? positiveText : negativeText} (r=${fmt(r,2)})`;
+}
+
+function setSimpleStatus(kind, text) {
+  const node = el("simple-status");
+  node.className = `simple-status ${kind}`;
+  node.textContent = text;
+}
+
+function renderSimpleSystem() {
+  if (!DATA || !DATA.rows.length) return;
+  const rows = DATA.rows;
+  const teer = rows.map(r => r.derived.TEER_Ohm_cm2);
+  const time = rows.map(r => r.time_h);
+  const ccl = rows.map(r => r.derived.Ccl_uF_cm2);
+  const rb = rows.map(r => r.params.Rbulk_Ohm);
+  const scores = rows.map(r => r.quality_score);
+  const models = rows.map(r => (r.model_selection && r.model_selection.best_model) || "unknown");
+  const flags = rows.flatMap(r => r.qc_flags || []);
+  const seriesFlags = DATA.series_flags || [];
+  const initial = teer[0];
+  const final = teer[teer.length - 1];
+  const peak = Math.max(...teer);
+  const medianScore = median(scores);
+  const rbRelRange = (Math.max(...rb) - Math.min(...rb)) / Math.max(Math.abs(median(rb)), 1e-9);
+  const cellModelFraction = models.filter(m => m === "cell_layer").length / Math.max(models.length, 1);
+  const failCount = flags.filter(f => f.severity === "fail").length;
+  const warningCount = flags.filter(f => f.severity === "warn").length + seriesFlags.filter(f => f.severity === "warn").length;
+  const fold = initial ? final / initial : 0;
+  const postPeakDrop = peak ? (peak - final) / peak : 0;
+
+  let barrierAnswer = "Barrier is stable";
+  let barrierWhy = `TEER changed from ${fmt(initial,2)} to ${fmt(final,2)} Ohm cm2.`;
+  if (peak < 10) {
+    barrierAnswer = "Weak or absent barrier";
+    barrierWhy = `Peak TEER was only ${fmt(peak,2)} Ohm cm2.`;
+  } else if (fold >= 2 && postPeakDrop < 0.35) {
+    barrierAnswer = "Barrier strengthened";
+    barrierWhy = `TEER increased ${fmtPlain(fold,1)}x from start to finish.`;
+  } else if (postPeakDrop >= 0.35) {
+    barrierAnswer = "Barrier dropped after a peak";
+    barrierWhy = `Peak TEER was ${fmt(peak,2)} Ohm cm2; final TEER was ${fmt(final,2)} Ohm cm2.`;
+  }
+
+  let confidenceAnswer = "Use with caution";
+  let confidenceWhy = `Median quality score is ${fmt(medianScore,0)} / 100.`;
+  if (medianScore >= 85 && cellModelFraction >= 0.8 && failCount === 0) {
+    confidenceAnswer = "Good first-pass fit";
+    confidenceWhy = `${fmtPlain(cellModelFraction * 100,0)}% of time points prefer the cell-layer model.`;
+  } else if (medianScore < 65 || failCount > 0) {
+    confidenceAnswer = "Check before trusting";
+    confidenceWhy = `${failCount} fail flags; median quality score ${fmt(medianScore,0)} / 100.`;
+  }
+
+  let stabilityAnswer = "Setup looks stable";
+  let stabilityWhy = `Rbulk range is ${fmtPlain(rbRelRange * 100,0)}% of the median.`;
+  if (rbRelRange > 0.35 || flags.some(f => f.code.includes("RBULK"))) {
+    stabilityAnswer = "Setup may be unstable";
+    stabilityWhy = `Rbulk varied ${fmtPlain(rbRelRange * 100,0)}%; inspect contacts, medium, bubbles, or channel filling.`;
+  }
+
+  let nextAnswer = "Inspect plots below";
+  let nextWhy = "Use TEER/Ccl first, then Bode/Nyquist if the simple readout is uncertain.";
+  let statusKind = "good";
+  let statusText = "Simple readout: usable";
+  if (failCount > 0 || medianScore < 65 || peak < 10) {
+    statusKind = "caution";
+    statusText = "Simple readout: caution";
+    nextAnswer = "Troubleshoot before reporting";
+    nextWhy = "Check raw spectra, model selection, and QC flags before using TEER as biology.";
+  } else if (warningCount > 0 || postPeakDrop >= 0.35 || rbRelRange > 0.35) {
+    statusKind = "watch";
+    statusText = "Simple readout: inspect";
+    nextAnswer = "Report with context";
+    nextWhy = "The trend is informative, but mention the warnings and verify supporting plots.";
+  }
+
+  setSimpleStatus(statusKind, statusText);
+  el("simple-barrier").textContent = barrierAnswer;
+  el("simple-barrier-why").textContent = barrierWhy;
+  el("simple-confidence").textContent = confidenceAnswer;
+  el("simple-confidence-why").textContent = confidenceWhy;
+  el("simple-stability").textContent = stabilityAnswer;
+  el("simple-stability-why").textContent = stabilityWhy;
+  el("simple-next").textContent = nextAnswer;
+  el("simple-next-why").textContent = nextWhy;
+
+  const timeCorr = correlation(time, teer);
+  const cclCorr = correlation(ccl, teer);
+  const rbCorr = correlation(rb, teer);
+  const scoreCorr = correlation(scores, teer);
+  const timeText = correlationPhrase(timeCorr, "positive TEER-time relationship", "negative TEER-time relationship", "TEER has little linear relationship with time");
+  const cclText = correlationPhrase(cclCorr, "TEER-Ccl relationship", "inverse TEER-Ccl relationship", "TEER and Ccl are weakly related");
+  const rbText = correlationPhrase(rbCorr, "TEER-Rbulk coupling", "inverse TEER-Rbulk coupling", "TEER is not tightly coupled to Rbulk");
+  const scoreText = correlationPhrase(scoreCorr, "TEER-quality relationship", "inverse TEER-quality relationship", "quality score is not driving the TEER trend");
+  el("simple-correlation-conclusion").textContent =
+    `Conclusion: ${timeText}; ${cclText}. ${rbText}, so ${rbRelRange > 0.35 ? "hardware/setup variation should be considered when interpreting the barrier trend" : "the barrier trend is less likely to be explained only by bulk-medium drift"}. Quality context: ${scoreText}.`;
+}
+
+function renderBeginnerSummary() {
+  if (!DATA) return;
+  const rows = DATA.rows;
+  const teer = rows.map(r => r.derived.TEER_Ohm_cm2);
+  const ccl = rows.map(r => r.derived.Ccl_uF_cm2);
+  const rb = rows.map(r => r.params.Rbulk_Ohm);
+  const score = rows.map(r => r.quality_score);
+  const medianScore = median(score);
+  const seriesText = severitySummary(DATA.series_flags || []);
+  const scoreText = medianScore >= 85 ? "The QC scores are strong overall." :
+    medianScore >= 65 ? "The QC scores are usable but deserve inspection." :
+    "The QC scores are low enough that interpretation should be cautious.";
+  const modelText = modelSummary(rows);
+  const headline = medianScore >= 85 && !(DATA.series_flags || []).some(f => f.severity === "fail")
+    ? "This run looks technically readable; check the biological size of the barrier next."
+    : "This run needs careful reading before treating the fitted numbers as biology.";
+  el("beginner-headline").textContent = headline;
+  el("beginner-body").textContent =
+    `${scoreText} TEER ${trendLabel(teer, "Ohm cm2")} Ccl ${trendLabel(ccl, "uF/cm2")} ` +
+    `Rbulk ${trendLabel(rb, "Ohm")} The model summary is ${modelText}, with ${seriesText}.`;
+  el("data-understanding").innerHTML = `
+    <div class="data-story">
+      <div class="data-row"><div class="k">Source</div><div class="v">${escapeHtml(DATA.source.label)} (${escapeHtml(DATA.source.path || "upload")})</div></div>
+      <div class="data-row"><div class="k">Spectra</div><div class="v">${DATA.metadata.n_analyzed_timepoints} analyzed out of ${DATA.metadata.n_total_timepoints} available time points.</div></div>
+      <div class="data-row"><div class="k">Frequencies</div><div class="v">${DATA.freq.length} frequencies from ${fmtPlain(DATA.freq[0],2)} to ${fmtPlain(DATA.freq[DATA.freq.length - 1],0)} Hz.</div></div>
+      <div class="data-row"><div class="k">Timing</div><div class="v">Time labels use ${fmt(DATA.metadata.time_interval_h,2)} hours between spectra.</div></div>
+      <div class="data-row"><div class="k">Uncertainty</div><div class="v">Bootstrap requested ${DATA.metadata.bootstrap_n_requested} refits per spectrum for confidence intervals.</div></div>
+    </div>`;
+}
+
+function renderFormulaValues() {
+  if (!DATA || !DATA.rows.length) return;
+  const row = DATA.rows[DATA.rows.length - 1];
+  const p = row.params;
+  const d = row.derived;
+  const ms = row.model_selection || {};
+  el("formula-current-values").innerHTML =
+    `<strong>Final time point fitted values:</strong> ` +
+    `Rbulk ${fmt(p.Rbulk_Ohm,1)} Ohm, CLER ${fmt(p.CLER_Ohm,1)} Ohm, ` +
+    `CLEC ${fmt(p.CLEC_F * 1e6,2)} uF, n_CPE ${fmt(p.n_CPE,3)}, ` +
+    `TEER ${fmt(d.TEER_Ohm_cm2,2)} Ohm cm2, Ccl ${fmt(d.Ccl_uF_cm2,2)} uF/cm2. ` +
+    `Model check: ${escapeHtml(ms.best_model || "NA")} model, Delta AIC ${fmt(ms.delta_aic,1)}.`;
+}
+
+function renderMetrics() {
+  if (!DATA) return;
+  const rows = DATA.rows;
+  const teer = rows.map(r => r.derived.TEER_Ohm_cm2);
+  const ccl = rows.map(r => r.derived.Ccl_uF_cm2);
+  const chi = rows.map(r => r.chi2_red);
+  const rb = rows.map(r => r.params.Rbulk_Ohm);
+  const score = rows.map(r => r.quality_score);
+  const maxIdx = teer.indexOf(Math.max(...teer));
+  const cards = [
+    ["Analyzed", rows.length, `${DATA.metadata.n_total_timepoints} total spectra`],
+    ["Peak TEER", `${fmt(teer[maxIdx],2)}`, `${rows[maxIdx].label} Ω·cm²`],
+    ["Final TEER", `${fmt(teer[teer.length-1],2)}`, "Ω·cm²"],
+    ["Median Ccl", `${fmt(median(ccl),2)}`, "µF/cm²"],
+    ["Median Rbulk", `${fmt(median(rb),1)}`, "Ω"],
+    ["Median Score", `${fmt(median(score),0)}`, "0-100 QC score"]
+  ];
+  el("metrics").innerHTML = cards.map(c => `<div class="metric"><div class="k">${c[0]}</div><div class="v">${c[1]}</div><div class="s">${c[2]}</div></div>`).join("");
+}
+
+function median(a) {
+  const b = [...a].sort((x,y)=>x-y);
+  const m = Math.floor(b.length/2);
+  return b.length % 2 ? b[m] : (b[m-1] + b[m]) / 2;
+}
+
+function renderTable() {
+  const rows = DATA.rows;
+  const header = [
+    ["Label", "Time-point label assigned from the CSV block number and time interval."],
+    ["Model", "Best model from AIC comparison: cell-layer, background, or ambiguous."],
+    ["Delta AIC", "AIC gap between the best and second-best model; larger means clearer model choice."],
+    ["TEER", "Area-normalized cell-layer resistance in Ohm cm2."],
+    ["TEER 95% CI", "Bootstrap confidence interval for TEER when enough refits succeed."],
+    ["TEER-bg", "TEER after subtracting the optional background/no-cell estimate."],
+    ["Ccl", "Area-normalized cell-layer capacitance in uF/cm2."],
+    ["Rbulk", "Bulk medium/channel resistance in Ohm."],
+    ["CLER", "Fitted cell-layer resistance in Ohm before area normalization."],
+    ["n_CPE", "Constant phase element exponent for electrode/interface non-ideality."],
+    ["chi2", "Reduced weighted residual; lower means better agreement between data and fitted circuit."],
+    ["Score", "0-100 QC score after penalties for flags and unstable behavior."],
+    ["QC", "Short QC flag codes; hover each flag for the full message."],
+    ["Why flagged", "Plain-language reason for each sign, including the variable that made it unusual."],
+    ["Recommended action", "Plain-language interpretation or troubleshooting recommendation."]
+  ];
+  const html = [`<tr>${header.map(([h, tip]) => `<th title="${escapeHtml(tip)}">${h}</th>`).join("")}</tr>`];
+  for (const r of rows) {
+    const d = r.derived, p = r.params;
+    const ms = r.model_selection || {};
+    html.push(`<tr>
+      <td>${r.label}</td>
+      <td>${ms.best_model || "NA"}</td>
+      <td>${fmt(ms.delta_aic,1)}</td>
+      <td>${fmt(d.TEER_Ohm_cm2,2)}</td>
+      <td>[${fmt(d.TEER_CI_low,2)}, ${fmt(d.TEER_CI_high,2)}]</td>
+      <td>${fmt(d.TEER_bg_corrected,2)}</td>
+      <td>${fmt(d.Ccl_uF_cm2,2)}</td>
+      <td>${fmt(p.Rbulk_Ohm,1)}</td>
+      <td>${fmt(p.CLER_Ohm,1)}</td>
+      <td>${fmt(p.n_CPE,3)}</td>
+      <td>${fmt(r.chi2_red,5)}</td>
+      <td>${fmt(r.quality_score,0)}</td>
+      <td>${renderFlags(r.qc_flags)}</td>
+      <td><div class="flag-explain">${renderFlagExplanations(r.qc_flags, r)}</div></td>
+      <td>${r.recommendation || ""}</td>
+    </tr>`);
+  }
+  el("result-table").innerHTML = html.join("");
+}
+
+function csvEscape(v) {
+  const s = String(v ?? "");
+  return /[",\n]/.test(s) ? `"${s.replaceAll('"','""')}"` : s;
+}
+
+function downloadCsv() {
+  if (!DATA) return;
+  const rows = [["label","time_h","Rbulk_Ohm","CLER_Ohm","CLEC_uF","n_CPE","A_CPE","TEER_Ohm_cm2","TEER_bg_corrected","TEER_CI_low","TEER_CI_high","Ccl_uF_cm2","chi2_red","selected_model","model_delta_aic","quality_score","qc_codes","recommendation"]];
+  for (const r of DATA.rows) {
+    const p = r.params, d = r.derived;
+    const ms = r.model_selection || {};
+    rows.push([r.label, r.time_h, p.Rbulk_Ohm, p.CLER_Ohm, p.CLEC_F * 1e6, p.n_CPE, p.A_CPE, d.TEER_Ohm_cm2, d.TEER_bg_corrected, d.TEER_CI_low, d.TEER_CI_high, d.Ccl_uF_cm2, r.chi2_red, ms.best_model || "", ms.delta_aic, r.quality_score, r.qc_flags.map(f => f.code).join("|"), r.recommendation || ""]);
+  }
+  const csv = rows.map(row => row.map(csvEscape).join(",")).join("\n");
+  const url = URL.createObjectURL(new Blob([csv], {type:"text/csv"}));
+  const a = document.createElement("a");
+  a.href = url;
+  a.download = "microfluidic_eis_qc_results.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+}
+
+function render() {
+  const adaptive = DATA.metadata.adaptive_qc ? `adaptive baseline n=${DATA.metadata.adaptive_baseline_timepoints}` : "adaptive QC off";
+  el("source").textContent = `${DATA.source.label} | analyzed ${DATA.metadata.n_analyzed_timepoints}/${DATA.metadata.n_total_timepoints} time points | ${adaptive} | background TEER subtraction ${fmt(DATA.metadata.background_teer_subtracted,2)} Ω·cm²`;
+  el("series-flags").innerHTML = renderFlags(DATA.series_flags);
+  renderMonitorWarnings();
+  renderQcHeatmap();
+  renderSimpleSystem();
+  renderBeginnerSummary();
+  renderFormulaValues();
+  renderMetrics();
+  renderTable();
+  drawCharts();
+}
+
+function canvasSetup(canvas) {
+  const dpr = window.devicePixelRatio || 1;
+  const rect = canvas.getBoundingClientRect();
+  canvas.width = Math.round(rect.width * dpr);
+  canvas.height = Math.round(rect.height * dpr);
+  const ctx = canvas.getContext("2d");
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+  return {ctx, w: rect.width, h: rect.height};
+}
+
+function plotLine(canvas, series, opts) {
+  const {ctx,w,h} = canvasSetup(canvas);
+  ctx.clearRect(0,0,w,h);
+  const pad = {l:58,r:18,t:26,b:42};
+  ctx.strokeStyle = "#dce3ea";
+  ctx.lineWidth = 1;
+  ctx.strokeRect(pad.l, pad.t, w-pad.l-pad.r, h-pad.t-pad.b);
+  ctx.fillStyle = "#17202a";
+  ctx.font = "13px -apple-system, Segoe UI";
+  ctx.fillText(opts.title, pad.l, 17);
+  const xs = series.flatMap(s => s.x);
+  const ys = series.flatMap(s => s.y).filter(v => Number.isFinite(v) && v > (opts.logY ? 0 : -Infinity));
+  const xMapRaw = opts.logX ? v => Math.log10(Math.max(v, 1e-12)) : v => v;
+  const yMapRaw = opts.logY ? v => Math.log10(Math.max(v, 1e-12)) : v => v;
+  const xVals = xs.map(xMapRaw), yVals = ys.map(yMapRaw);
+  let xmin = Math.min(...xVals), xmax = Math.max(...xVals);
+  let ymin = Math.min(...yVals), ymax = Math.max(...yVals);
+  if (xmin === xmax) { xmin -= 1; xmax += 1; }
+  if (ymin === ymax) { ymin -= 1; ymax += 1; }
+  const xp = v => pad.l + (xMapRaw(v)-xmin)/(xmax-xmin)*(w-pad.l-pad.r);
+  const yp = v => h-pad.b - (yMapRaw(v)-ymin)/(ymax-ymin)*(h-pad.t-pad.b);
+  ctx.fillStyle = "#5f6f80";
+  ctx.font = "11px -apple-system, Segoe UI";
+  ctx.fillText(opts.xLabel || "", pad.l, h-12);
+  ctx.save();
+  ctx.translate(14, h/2);
+  ctx.rotate(-Math.PI/2);
+  ctx.fillText(opts.yLabel || "", 0, 0);
+  ctx.restore();
+  const colors = ["#176b87","#2d8f78","#a36500","#8a5dad","#aa2f2f"];
+  series.forEach((s, si) => {
+    ctx.strokeStyle = s.color || colors[si % colors.length];
+    ctx.fillStyle = s.color || colors[si % colors.length];
+    ctx.lineWidth = s.width || 2;
+    ctx.beginPath();
+    let first = true;
+    for (let i=0;i<s.x.length;i++) {
+      if (!Number.isFinite(s.y[i]) || (opts.logY && s.y[i] <= 0)) continue;
+      const x = xp(s.x[i]), y = yp(s.y[i]);
+      if (first) { ctx.moveTo(x,y); first = false; } else { ctx.lineTo(x,y); }
+    }
+    ctx.stroke();
+    if (s.points) {
+      for (let i=0;i<s.x.length;i++) {
+        if (!Number.isFinite(s.y[i]) || (opts.logY && s.y[i] <= 0)) continue;
+        ctx.beginPath(); ctx.arc(xp(s.x[i]), yp(s.y[i]), 3, 0, 2*Math.PI); ctx.fill();
+      }
+    }
+  });
+}
+
+function drawCharts() {
+  if (!DATA) return;
+  const a = el("chart-a"), b = el("chart-b");
+  const rows = DATA.rows;
+  const t = rows.map(r => r.time_h);
+  if (activeTab === "teer") {
+    plotLine(a, [
+      {x:t, y:rows.map(r=>r.derived.TEER_Ohm_cm2), points:true},
+      {x:t, y:rows.map(r=>r.derived.TEER_bg_corrected), color:"#2d8f78", points:true}
+    ], {title:"TEER evolution", xLabel:"time (h)", yLabel:"Ω·cm²"});
+    plotLine(b, [{x:t, y:rows.map(r=>r.derived.Ccl_uF_cm2), points:true, color:"#a36500"}],
+      {title:"Cell-layer capacitance", xLabel:"time (h)", yLabel:"µF/cm²"});
+  } else if (activeTab === "bode") {
+    const idx = rows.length - 1;
+    const spec = DATA.spectra[idx];
+    const fit = rows[idx];
+    const freq = DATA.freq;
+    const mag = spec.z_re.map((r,i)=>Math.sqrt(r*r + spec.z_im[i]*spec.z_im[i]));
+    const fitMag = fit.z_fit_re.map((r,i)=>Math.sqrt(r*r + fit.z_fit_im[i]*fit.z_fit_im[i]));
+    plotLine(a, [{x:freq, y:mag, points:true}, {x:freq, y:fitMag, color:"#aa2f2f"}],
+      {title:`Bode magnitude: ${fit.label}`, xLabel:"frequency (Hz)", yLabel:"|Z| Ω", logX:true, logY:true});
+    const phase = spec.z_re.map((r,i)=>Math.atan2(spec.z_im[i], r));
+    const fitPhase = fit.z_fit_re.map((r,i)=>Math.atan2(fit.z_fit_im[i], r));
+    plotLine(b, [{x:freq, y:phase, points:true}, {x:freq, y:fitPhase, color:"#aa2f2f"}],
+      {title:"Bode phase", xLabel:"frequency (Hz)", yLabel:"phase (rad)", logX:true});
+  } else {
+    const idx = rows.length - 1;
+    const spec = DATA.spectra[idx];
+    const fit = rows[idx];
+    plotLine(a, [
+      {x:spec.z_re, y:spec.z_im.map(v=>-v), points:true},
+      {x:fit.z_fit_re, y:fit.z_fit_im.map(v=>-v), color:"#aa2f2f"}
+    ], {title:`Nyquist: ${fit.label}`, xLabel:"Zre Ω", yLabel:"-Zim Ω"});
+    const chi = rows.map(r=>r.chi2_red);
+    plotLine(b, [{x:t, y:chi, points:true, color:"#8a5dad"}],
+      {title:"Reduced residual over time", xLabel:"time (h)", yLabel:"chi2_red"});
+  }
+}
+
+document.querySelectorAll("[data-tab]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    activeTab = btn.dataset.tab;
+    drawCharts();
+  });
+});
+
+document.querySelectorAll("[data-teaching-tab]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    document.querySelectorAll("[data-teaching-tab]").forEach(b => b.classList.remove("active"));
+    btn.classList.add("active");
+    showTeachingTab(btn.dataset.teachingTab);
+  });
+});
+
+el("show-overview").addEventListener("click", () => {
+  document.querySelectorAll("[data-teaching-tab]").forEach(b => b.classList.remove("active"));
+  const overview = document.querySelector('[data-teaching-tab="overview"]');
+  overview.classList.add("active");
+  showTeachingTab("overview");
+});
+
+document.querySelectorAll("[data-plot-mode]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    plotSummaryMode = btn.dataset.plotMode;
+    renderPlotSummary();
+  });
+});
+
+el("plot-variable-select").addEventListener("change", event => {
+  plotSummaryVariable = event.target.value;
+  renderPlotSummary();
+});
+
+document.querySelectorAll(".app-tab").forEach(btn => {
+  btn.addEventListener("click", async () => {
+    document.querySelectorAll(".app-tab").forEach(b => b.classList.remove("active"));
+    document.querySelectorAll(".view").forEach(v => v.classList.remove("active"));
+    btn.classList.add("active");
+    el(btn.dataset.view).classList.add("active");
+    if (btn.dataset.view === "teaching-view") {
+      try {
+        await loadTeachingData();
+      } catch (err) {
+        el("teaching-datasets").innerHTML = `<div class="small">Error: ${escapeHtml(err.message)}</div>`;
+      }
+    } else if (btn.dataset.view === "barrier-view") {
+      drawCharts();
+    } else if (btn.dataset.view === "plot-summary-view") {
+      renderPlotSummary();
+    }
+  });
+});
+
+el("run-sample").addEventListener("click", runSample);
+el("run-upload").addEventListener("click", runUpload);
+el("download-csv").addEventListener("click", downloadCsv);
+window.addEventListener("resize", drawCharts);
+renderPlotSummarySelector();
+renderPlotSummary();
+loadDatasets().then(() => {
+  el("status").textContent = sampleDatasetsAvailable
+    ? "Choose an example or upload a CSV, then run analysis."
+    : "Upload a CSV to run analysis. No example data is bundled in the public release.";
+}).catch(err => {
+  el("status").textContent = `Error: ${friendlyError(err)}`;
+});
+</script>
+</body>
+</html>
